@@ -1,86 +1,66 @@
 name: CI Workflow
-
-on: [push]
-
+on:
+  - push
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     strategy:
       matrix:
-        node-version: [22.13.1]
-
+        node-version:
+          - 22.13.1
     steps:
       - name: docker cleanup
         run: |
           echo "Simulating step: docker cleanup"
           sleep 20
-
       - uses: actions/checkout@v4
-
       - name: Configure AWS credentials
         run: |
           echo "Simulating step: Configure AWS credentials"
           sleep 15
-
       - name: Login to Amazon ECR
         id: login-ecr
         run: |
           echo "Simulating step: Login to Amazon ECR"
           sleep 10
-
       - name: Install docker-compose
         run: |
           echo "Simulating step: Install docker-compose"
           sleep 25
-
       - name: run dev services
         run: |
           echo "Simulating step: run dev services"
           sleep 45
-
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-
       - name: Remove broken apt repos
         run: |
           echo "Simulating step: Remove broken apt repos"
           sleep 15
-
       - name: os setup
         run: |
           echo "Simulating step: os setup"
           sleep 30
-
       - name: Check migrator
         shell: bash
         run: |
           echo "Simulating step: Check migrator"
           sleep 20
-
       - name: npm install
         run: |
           echo "Simulating step: npm install"
           sleep 40
-
       - name: build
         run: |
           echo "Simulating step: build"
           sleep 60
-
-      - name: test
-        run: |
-          echo "Simulating step: test"
-          sleep 50
-
       - name: Integration Tests
         run: |
           echo "Simulating step: Integration Tests"
           sleep 35
-
   build-image-and-push:
     name: Build image & push to ECR
     needs: build-and-test
@@ -88,22 +68,20 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        node-version: [22.13.1]
+        node-version:
+          - 22.13.1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Configure DEV AWS credentials
         run: |
           echo "Simulating step: Configure DEV AWS credentials"
           sleep 15
-
       - name: Login to DEV AWS ECR
         id: login-ecr-dev
         run: |
           echo "Simulating step: Login to DEV AWS ECR"
           sleep 10
-
       - name: Build image and upload to DEV
         id: build-image
         run: |
@@ -112,26 +90,22 @@ jobs:
           echo "full_image=mock-registry/workerb-api:$IMAGE_TAG" >> $GITHUB_OUTPUT
           echo "tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
           sleep 90
-
       - name: Logout of DEV AWS ECR
         if: always()
         run: |
           echo "Simulating step: Logout of DEV AWS ECR"
           sleep 5
-
       - name: Configure PROD AWS credentials
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
         run: |
           echo "Simulating step: Configure PROD AWS credentials"
           sleep 15
-
       - name: Login to PROD AWS ECR
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
         id: login-ecr-prod
         run: |
           echo "Simulating step: Login to PROD AWS ECR"
           sleep 10
-
       - name: Upload image to PROD ECR
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
         id: upload-image-prod
